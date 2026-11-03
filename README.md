@@ -5,7 +5,11 @@
 
 # Setting up
 ```
-# Run the following
+# Make, activate virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Set up environment
 pipx install poetry
 pipx install pre-commit
 pre-commit install

@@ -1,0 +1,15 @@
+# ENGR I1100 Computer Project Fall 2026 #
+## Instructor: Dr. Jeffrey Morris, City College of New York ##
+
+>"This project addresses the heat equation as well as the wave equation, both in 1D on a finite	domain."
+
+# Setting up
+```
+# Run the following
+pipx install poetry
+pipx install pre-commit
+pre-commit install
+```
+
+## 1D Heat equation	with constant coefficients:	validation of code predictions against analytical solution
+## Nonlinear heat transfer,	k(T)

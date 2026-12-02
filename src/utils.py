@@ -8,11 +8,21 @@ from natsort import natsorted
 
 
 def make_dir(path, exist_ok=True):
+    """Make a directory if it doesn't exist.
+    Args:
+
+        path (Path): Path to the directory.
+        exist_ok (bool, optional): Whether the directory should exist. Defaults to True.
+    """
     if not os.path.exists(path):
         os.makedirs(path, exist_ok=exist_ok)
 
 
-def collect_frame_paths(plots_path: Path):
+def collect_frame_paths(plots_path: Path) -> list[Path]:
+    """Collect all frame paths from a directory.
+    Args:
+        plots_path (Path): Path to the directory.
+    """
     contents = os.listdir(plots_path)
     png_paths = [os.path.join(plots_path, f) for f in contents if f.endswith(".png")]
     return natsorted(png_paths)
@@ -44,6 +54,7 @@ def plot_frame(
             f"L_{int(l)}_duration_{int(total_time)}_current_{int(curr_time)}.png",
         )
     )
+    print(f"Saved L_{int(l)}_duration_{int(total_time)}_current_{int(curr_time)}.png")
 
 
 def make_animation(plots_path: Path):
@@ -56,3 +67,4 @@ def make_animation(plots_path: Path):
         duration=len(frame_paths) * 0.25,
         loop=0,
     )
+    print("Saved animation gif")

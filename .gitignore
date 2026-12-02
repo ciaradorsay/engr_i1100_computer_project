@@ -1,2 +1,5 @@
 # JetBrains IntelliJ IDEA project files
 .idea/
+
+# Tests cache
+tests/__pycache__/

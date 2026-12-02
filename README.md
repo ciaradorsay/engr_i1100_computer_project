@@ -8,11 +8,15 @@
 # Make, activate virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
-
-# Set up environment
 pipx install poetry
+
+# Linting
 pipx install pre-commit
 pre-commit install
+
+# Set up environment
+poetry lock
+poetry install
 ```
 
 ## 1D Heat equation	with constant coefficients:	validation of code predictions against analytical solution

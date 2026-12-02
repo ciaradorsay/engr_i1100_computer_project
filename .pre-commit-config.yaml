@@ -20,8 +20,9 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.3
     hooks:
-      - id: ruff-format              # Extremely fast replacement for Black
-      - id: ruff                     # Fast replacement for Flake8, Isort, and more
+      - id: ruff-check               # Linter (Flake8, isort, etc.)
+        args: [ --fix ]                # Auto-fix issues like unsorted imports
+      - id: ruff-format              # Formatter (Black replacement)
 
   # 3. Static Type Checking
   - repo: https://github.com/pre-commit/mirrors-mypy

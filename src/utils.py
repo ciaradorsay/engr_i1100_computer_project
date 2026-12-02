@@ -38,6 +38,19 @@ def plot_frame(
     y_min: np.float64,
     save_path: Path,
 ):
+    """Plot the current frame using matplotlib.
+    Args:
+
+        l (np.float64): Heat distribution over time.
+        curr_time (np.float64): Current time.
+        total_time (np.float64): Total time.
+        x (np.float64): x coordinate.
+        y (np.float64): y coordinate.
+        y_max (np.float64): Max y coordinate.
+        y_min (np.float64): Min y coordinate.
+        save_path (Path): Path to save the animation.
+    """
+
     fig, ax = plt.subplots()
     ax.plot(x, y)
     ax.set_xlabel("X position on L")
@@ -58,6 +71,11 @@ def plot_frame(
 
 
 def make_animation(plots_path: Path):
+    """Make an animation.
+    Args:
+        plots_path (Path): Path to the directory.
+    """
+
     frame_paths = collect_frame_paths(plots_path)
     images = [iio.imread(filename) for filename in frame_paths]
 

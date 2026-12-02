@@ -1,0 +1,58 @@
+import os
+from pathlib import Path
+
+import imageio.v3 as iio
+import matplotlib.pyplot as plt
+import numpy as np
+from natsort import natsorted
+
+
+def make_dir(path, exist_ok=True):
+    if not os.path.exists(path):
+        os.makedirs(path, exist_ok=exist_ok)
+
+
+def collect_frame_paths(plots_path: Path):
+    contents = os.listdir(plots_path)
+    png_paths = [os.path.join(plots_path, f) for f in contents if f.endswith(".png")]
+    return natsorted(png_paths)
+
+
+def plot_frame(
+    l: np.float64,
+    curr_time: np.float64,
+    total_time: np.float64,
+    x: np.ndarray,
+    y: np.ndarray,
+    y_max: np.float64,
+    y_min: np.float64,
+    save_path: Path,
+):
+    fig, ax = plt.subplots()
+    ax.plot(x, y)
+    ax.set_xlabel("X position on L")
+    ax.set_ylabel("Amplitude of Heat")
+    ax.set_title(
+        f"Heat distribution\nTime: {curr_time} s\nL: {l} m, Duration: {total_time} s"
+    )
+    ax.set_xlim([-l / 2, l / 2])
+    ax.set_ylim([y_min, y_max])
+    ax.grid(True)
+    fig.savefig(
+        os.path.join(
+            save_path,
+            f"L_{int(l)}_duration_{int(total_time)}_current_{int(curr_time)}.png",
+        )
+    )
+
+
+def make_animation(plots_path: Path):
+    frame_paths = collect_frame_paths(plots_path)
+    images = [iio.imread(filename) for filename in frame_paths]
+
+    iio.imwrite(
+        os.path.join(plots_path, "animation.gif"),
+        images,
+        duration=len(frame_paths) * 0.25,
+        loop=0,
+    )

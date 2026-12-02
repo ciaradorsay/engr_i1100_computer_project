@@ -11,6 +11,8 @@ dependencies = [
     "numpy>=2.4.5",
     "pytest>=9.2.0",
     "matplotlib>=3.9.4",
+    "natsort>=8.0.0",
+    "imageio>=2.0.0"
 ]
 
 [build-system]

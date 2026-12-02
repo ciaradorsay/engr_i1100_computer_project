@@ -4,6 +4,7 @@ from typing import Literal
 import numpy as np
 
 from constraints import stability_criterion_1d
+from utils import make_animation, make_dir, plot_frame
 
 
 class HeatEquationSolver:
@@ -47,6 +48,9 @@ class HeatEquationSolver:
         self.H = H
         self.bc_1 = bc_1
         self.bc_2 = bc_2
+        self.plot_path = plot_path
+        self.history = None
+        self.times = None
 
         self.dx = self.total_L / (nx - 1)
         self.dt = T / nt
@@ -90,4 +94,23 @@ class HeatEquationSolver:
                 history.append(self.u.copy())
                 times.append(n * self.dt)
 
-        return np.array(self.x), np.array(history), np.array(times)
+        # Set history, times
+        self.history = history
+        self.times = times
+        return np.array(self.x), np.array(self.history), np.array(self.times)
+
+    def visualize_solution(self):
+        """Plot the solution as it evolves over time; save as GIF."""
+        make_dir(self.plot_path)
+        for t in range(len(self.times)):
+            plot_frame(
+                l=self.L,
+                curr_time=np.array(self.times[t]),
+                total_time=self.T,
+                x=np.array(self.x),
+                y=np.array(self.u[t]),
+                y_min=np.array(self.u).min(),
+                y_max=np.array(self.u).max(),
+                save_path=self.plot_path,
+            )
+        make_animation(self.plot_path)

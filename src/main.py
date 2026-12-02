@@ -73,9 +73,9 @@ def parse_arguments():
     parser.add_argument(
         "-bc2",
         "--boundary_condition_2",
-        default=None,
+        default=0,
         type=np.float64,
-        help="Left end boundary condition, degrees C.",
+        help="Right end boundary condition, degrees C.",
     )
     parser.add_argument(
         "-plot_path",
@@ -109,6 +109,7 @@ def main():
     )
 
     # Solve
+    # Unpack x, times, history for plotting
     solver.solve()
 
 

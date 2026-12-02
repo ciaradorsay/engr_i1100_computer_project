@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -17,7 +18,7 @@ class HeatEquationSolver:
         H: np.float64,
         bc_1: np.float64,
         bc_2: np.float64,
-        # plot_path: Path,
+        plot_path: Path,
         u: np.ndarray[np.float64] | None = None,
     ):
         """

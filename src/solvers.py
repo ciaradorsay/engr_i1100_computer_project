@@ -3,8 +3,8 @@ from typing import Literal
 
 import numpy as np
 
-from constraints import stability_criterion_1d
-from utils import make_animation, make_dir, plot_frame
+from src.constraints import stability_criterion_1d
+from src.utils import make_animation, make_dir, plot_frame
 
 
 class HeatEquationSolver:
@@ -15,12 +15,12 @@ class HeatEquationSolver:
         T: np.float64,
         nx: np.float64,
         nt: np.float64,
-        solver_method: Literal["euler", "finite_difference"],
+        method_time: Literal["foward", "backward"],
+        method_space: Literal["forward", "backward", "central"],
         H: np.float64,
         bc_1: np.float64,
         bc_2: np.float64,
         plot_path: Path,
-        u: np.ndarray[np.float64] | None = None,
     ):
         """
         Initialize the 1D Heat Equation solver.
@@ -31,7 +31,8 @@ class HeatEquationSolver:
             T (float): Total simulation time
             nx (float): Number of spatial grid points
             nt (float): Number of time steps
-            solver_method (Literal["euler", "finite_difference"]): Which solver to use
+            method_space (Literal["forward", "backward", "central"]): Finite difference method space
+            method_time (Literal["foward", "backward"]): Finite difference method time
             H (float): Amplitude of initial heat profile.
             bc_1 (np.float64): First boundary condition
             bc_2 (np.float64): Second boundary condition
@@ -44,7 +45,8 @@ class HeatEquationSolver:
         self.T = T
         self.nx = nx
         self.nt = nt
-        self.solver_type = solver_method
+        self.method_time = method_time
+        self.method_space = method_space
         self.H = H
         self.bc_1 = bc_1
         self.bc_2 = bc_2
@@ -54,10 +56,13 @@ class HeatEquationSolver:
 
         self.dx = self.total_L / (nx - 1)
         self.dt = T / nt
+        self.r = (self.alpha * self.dt) / self.dx**2
 
         # Generate spatial, heat 1D arrays
         self.x = np.linspace(self.L * -1, self.L, nx)
-        self.u = u
+
+        # Heat distribution at t = 0
+        self.u = self.H * (1 - (self.x / self.L) ** 2)
 
         stability_criterion_1d(delta_x=self.dx, delta_t=self.dt, alpha=self.alpha)
 
@@ -66,51 +71,47 @@ class HeatEquationSolver:
         if self.u is None:
             self.u = self.H * (1 - (self.x / self.L) ** 2)
 
-    def apply_constant_boundary_conditions(self):
+    def apply_boundary_conditions(self):
         """Enforce constant boundary conditions."""
         self.u[0] = self.bc_1
         self.u[-1] = self.bc_2
 
     def step(self):
-        """Advance the solution by a single time step using Forward Euler."""
+        """Advance the solution by a single time step. Central -> space, forward -> time"""
         u_new = self.u.copy()
-        # Vectorized or loop update for interior grid points
         for i in range(1, self.nx - 1):
-            u_new[i] = self.u[i] + self.r * (
-                self.u[i + 1] - 2.0 * self.u[i] + self.u[i - 1]
-            )
-
+            d2u_dx2 = (self.u[i + 1] - 2 * self.u[i] + self.u[i - 1]) / self.dx**2
+            u_new[i] = self.alpha * self.dt * d2u_dx2 + self.u[i]
         self.u = u_new
         self.apply_boundary_conditions()
 
-    def solve(self, plot_interval=None):
+    def solve(self):
         """Run the simulation for all time steps."""
         history = [self.u.copy()]
         times = [0.0]
 
-        for n in range(1, self.nt + 1):
+        for n in range(1, int(self.nt) + 1):
             self.step()
-            if plot_interval and n % plot_interval == 0:
-                history.append(self.u.copy())
-                times.append(n * self.dt)
+            history.append(self.u.copy())
+            times.append(n * self.dt)
 
         # Set history, times
         self.history = history
         self.times = times
-        return np.array(self.x), np.array(self.history), np.array(self.times)
 
     def visualize_solution(self):
         """Plot the solution as it evolves over time; save as GIF."""
         make_dir(self.plot_path)
+        print(f"Plotting solution in {self.plot_path}")
         for t in range(len(self.times)):
             plot_frame(
                 l=self.L,
                 curr_time=np.array(self.times[t]),
                 total_time=self.T,
                 x=np.array(self.x),
-                y=np.array(self.u[t]),
-                y_min=np.array(self.u).min(),
-                y_max=np.array(self.u).max(),
+                y=np.array(self.history[t]),
+                y_min=np.array(self.history).min(),
+                y_max=np.array(self.history).max(),
                 save_path=self.plot_path,
             )
         make_animation(self.plot_path)

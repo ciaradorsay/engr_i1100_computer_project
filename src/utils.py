@@ -61,6 +61,8 @@ def plot_frame(
     l: np.float64,
     curr_time: np.float64,
     total_time: np.float64,
+    alpha: np.float64,
+    n: int,
     x: np.ndarray,
     y: np.ndarray,
     y_max: np.float64,
@@ -73,6 +75,8 @@ def plot_frame(
         l (np.float64): Heat distribution over time.
         curr_time (np.float64): Current time.
         total_time (np.float64): Total time.
+        alpha (np.float64): Alpha.
+        n (int): Number of spatial points.
         x (np.float64): x coordinate.
         y (np.float64): y coordinate.
         y_max (np.float64): Max y coordinate.
@@ -82,14 +86,15 @@ def plot_frame(
 
     fig, ax = plt.subplots()
     ax.plot(x, y)
-    ax.set_xlabel("X position on L")
-    ax.set_ylabel("Amplitude of Heat")
+    ax.set_xlabel("X position on -L, L [m]")
+    ax.set_ylabel("Temperature in material [degrees C]")
     ax.set_title(
-        f"Heat distribution\nTime: {curr_time} s\nL: {l} m, Duration: {total_time} s"
+        f"Temperature distribution, N = {n}, alpha = {alpha} m**2/s\nTime: {curr_time} s\nL: {l} m, Duration: {total_time} s"
     )
-    ax.set_xlim([-l / 2, l / 2])
+    ax.set_xlim([-l, l])
     ax.set_ylim([set_min(y_min), set_max(y_max)])
     ax.grid(True)
+    fig.tight_layout()
     fig.savefig(
         os.path.join(
             save_path,

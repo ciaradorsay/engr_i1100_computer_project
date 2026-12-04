@@ -1,10 +1,11 @@
+import sys
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
 
 from src.constraints import stability_criterion_1d
-from src.utils import make_animation, make_dir, plot_frame
+from src.utils import make_dir, plot_frame
 
 
 class HeatEquationSolver:
@@ -104,19 +105,29 @@ class HeatEquationSolver:
 
     def visualize_solution(self):
         """Plot the solution as it evolves over time; save as GIF."""
-        make_dir(self.plot_path)
+        make_dir(self.plot_path, clear_prior=True)
+        y_min = np.array(self.history).min()
+        y_max = np.array(self.history).max()
         print(f"Plotting solution in {self.plot_path}")
         for t in range(len(self.times)):
-            plot_frame(
-                l=self.L,
-                curr_time=np.array(self.times[t]),
-                total_time=self.total_time,
-                alpha=self.alpha,
-                n=self.nx,
-                x=np.array(self.x),
-                y=np.array(self.history[t]),
-                y_min=np.array(self.history).min(),
-                y_max=np.array(self.history).max(),
-                save_path=self.plot_path,
-            )
-        make_animation(self.plot_path)
+            steady = np.linspace(self.bc_1, self.bc_2, self.nx)
+            if np.allclose(self.history[t], steady, atol=0.005):
+                print(
+                    f"Steady state solution reached at {np.float64(self.times[t])} seconds."
+                )
+                sys.exit()
+            else:
+                print(np.round(self.history[t], 2))
+                plot_frame(
+                    l=self.L,
+                    curr_time=np.float64(self.times[t]),
+                    curr_index=t,
+                    history=self.history,
+                    total_time=self.total_time,
+                    alpha=self.alpha,
+                    n=self.nx,
+                    x=np.array(self.x),
+                    y_min=y_min,
+                    y_max=y_max,
+                    save_path=self.plot_path,
+                )

@@ -12,10 +12,10 @@ class HeatEquationSolver:
         self,
         alpha: np.float64 | np.ndarray[np.float64],
         L: np.float64,
-        T: np.float64,
+        total_time: np.float64,
         nx: np.float64,
         nt: np.float64,
-        method_time: Literal["foward", "backward"],
+        method_time: Literal["forward", "backward"],
         method_space: Literal["forward", "backward", "central"],
         H: np.float64,
         bc_1: np.float64,
@@ -28,11 +28,11 @@ class HeatEquationSolver:
         Parameters:
             alpha (float or np.ndarray): Thermal diffusivity constant or spatial 1D array of length nx
             L (float): Length of half of the spatial domain
-            T (float): Total simulation time
+            total_time (float): Total simulation time
             nx (float): Number of spatial grid points
             nt (float): Number of time steps
             method_space (Literal["forward", "backward", "central"]): Finite difference method space
-            method_time (Literal["foward", "backward"]): Finite difference method time
+            method_time (Literal["forward", "backward"]): Finite difference method time
             H (float): Amplitude of initial heat profile.
             bc_1 (np.float64): First boundary condition
             bc_2 (np.float64): Second boundary condition
@@ -42,7 +42,7 @@ class HeatEquationSolver:
         self.alpha = alpha
         self.L = L
         self.total_L = self.L * 2
-        self.T = T
+        self.total_time = total_time
         self.nx = nx
         self.nt = nt
         self.method_time = method_time
@@ -55,7 +55,7 @@ class HeatEquationSolver:
         self.times = None
 
         self.dx = self.total_L / (nx - 1)
-        self.dt = T / nt
+        self.dt = total_time / nt
         self.r = (self.alpha * self.dt) / self.dx**2
 
         # Generate spatial, heat 1D arrays
@@ -99,6 +99,9 @@ class HeatEquationSolver:
         self.history = history
         self.times = times
 
+    def generate_unique_identifier(self):
+        return f"L_{int(self.L)}_nx{int(self.nx)}_duration_{int(self.total_time)}"
+
     def visualize_solution(self):
         """Plot the solution as it evolves over time; save as GIF."""
         make_dir(self.plot_path)
@@ -107,7 +110,9 @@ class HeatEquationSolver:
             plot_frame(
                 l=self.L,
                 curr_time=np.array(self.times[t]),
-                total_time=self.T,
+                total_time=self.total_time,
+                alpha=self.alpha,
+                n=self.nx,
                 x=np.array(self.x),
                 y=np.array(self.history[t]),
                 y_min=np.array(self.history).min(),

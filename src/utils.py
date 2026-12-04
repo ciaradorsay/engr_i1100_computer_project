@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from natsort import natsorted
 
+from src.constants import KELVIN
+
 
 def clear_dir(path: Path):
     """Clear out the directory.
@@ -136,3 +138,21 @@ def make_animation(plots_path: Path):
         loop=0,
     )
     print("Saved animation gif")
+
+
+def alpha_of_T_celsius(
+    T: np.float64,
+    A: np.float64 = 1267.54,
+    B: np.float64 = 0.7470,
+    C: np.float64 = 83.82,
+) -> np.float64:
+    """Thermal diffusivity of iron [m^2/s]; valid for about -173 to 727 °C.
+    Args:
+        T (np.float64): Local temperature [degrees C].
+        A (np.float64): Multiplicative coefficient of exponential fit.
+        B (np.float64): Exponential coefficient of exponential fit.
+        C (np.float64): Offset of exponential fit.
+    Returns:
+        alpha (np.float64): Thermal diffusivity [m^2/s].
+    """
+    return np.log(A / (T + KELVIN - C)) / B * 1e-5

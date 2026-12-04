@@ -35,7 +35,7 @@ def parse_arguments():
         help="1/2 total length of spatial domain, meters.",
     )
     parser.add_argument(
-        "-T",
+        "-total_time",
         "--total_simulation_time",
         type=int,
         default=100,
@@ -67,7 +67,7 @@ def parse_arguments():
     parser.add_argument(
         "-H",
         "--initial_amplitude",
-        default=1,
+        default=10,
         type=np.float64,
         help="Maximum amplitude of initial temperature profile.",
     )
@@ -100,14 +100,14 @@ def main():
     # # Print parameters
     # print(args)
     args = argparse.Namespace(
-        thermal_diffusivity=1 * 10**-15,
+        thermal_diffusivity=1 * 10**-5,
         n_spatial_points=20,
         half_length_of_domain=1,
-        total_simulation_time=100,
-        time_delta=1,
+        total_simulation_time=3600 * 6,
+        time_delta=60,
         solver_method_time="forward",
         solver_method_space="central",
-        initial_amplitude=1,
+        initial_amplitude=10,
         boundary_condition_1=0,
         boundary_condition_2=0,
         path_to_save_plot="/Users/ciaradorsay/Documents/Git_repos/engr_i1100_computer_project/plots",
@@ -117,7 +117,7 @@ def main():
     solver = HeatEquationSolver(
         alpha=args.thermal_diffusivity,
         L=args.half_length_of_domain,
-        T=args.total_simulation_time,
+        total_time=args.total_simulation_time,
         nx=args.n_spatial_points,
         nt=args.total_simulation_time / args.time_delta,
         method_time=args.solver_method_time,

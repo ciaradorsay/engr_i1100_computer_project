@@ -1,5 +1,11 @@
 # JetBrains IntelliJ IDEA project files
 .idea/
 
-# Tests cache
-tests/__pycache__/
+# Cache
+*__pycache__*
+
+# DS store
+*.DS_Store
+
+# Plotting
+plots/

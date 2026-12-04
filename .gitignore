@@ -10,3 +10,4 @@
 # Plotting
 plots/
 *plots*
+*.png

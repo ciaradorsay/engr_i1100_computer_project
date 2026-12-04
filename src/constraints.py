@@ -20,5 +20,8 @@ def stability_criterion_1d(
     Raises:
         ValueError: If stability criterion not met.
     """
-    if delta_t > (delta_x**2 / (2 * alpha)):
+    print(delta_t, (delta_x**2 / (2 * alpha)))
+    if delta_t <= (delta_x**2 / (2 * alpha)):
+        print("Stability criterion met.")
+    else:
         raise ValueError("Stability criterion for 1D heat equation not met.")

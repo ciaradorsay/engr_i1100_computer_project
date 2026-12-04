@@ -1,4 +1,5 @@
 import os
+import shutil
 from pathlib import Path
 
 import imageio.v3 as iio
@@ -7,7 +8,15 @@ import numpy as np
 from natsort import natsorted
 
 
-def make_dir(path, exist_ok=True):
+def clear_dir(path: Path):
+    """Clear out the directory.
+    Args:
+        path (Path): Path to the directory.
+    """
+    shutil.rmtree(path)
+
+
+def make_dir(path, exist_ok=True, clear_prior=False):
     """Make a directory if it doesn't exist.
     Args:
 
@@ -16,6 +25,8 @@ def make_dir(path, exist_ok=True):
     """
     if not os.path.exists(path):
         os.makedirs(path, exist_ok=exist_ok)
+        if clear_prior:
+            clear_dir(path)
 
 
 def collect_frame_paths(plots_path: Path) -> list[Path]:
@@ -26,6 +37,24 @@ def collect_frame_paths(plots_path: Path) -> list[Path]:
     contents = os.listdir(plots_path)
     png_paths = [os.path.join(plots_path, f) for f in contents if f.endswith(".png")]
     return natsorted(png_paths)
+
+
+def set_min(value: np.float64, margin: np.float64 = 0.1) -> np.float64:
+    """Generate minimum value for plot bounds.
+    Args:
+        value (np.float64): Min value of array.
+        margin (np.float64): Margin of array.
+    """
+    return value - value * margin
+
+
+def set_max(value: np.float64, margin: np.float64 = 0.1) -> np.float64:
+    """Generate maximum value for plot bounds.
+    Args:
+        value (np.float64): Max value of array.
+        margin (np.float64): Margin of array.
+    """
+    return value + value * margin
 
 
 def plot_frame(
@@ -59,7 +88,7 @@ def plot_frame(
         f"Heat distribution\nTime: {curr_time} s\nL: {l} m, Duration: {total_time} s"
     )
     ax.set_xlim([-l / 2, l / 2])
-    ax.set_ylim([y_min, y_max])
+    ax.set_ylim([set_min(y_min), set_max(y_max)])
     ax.grid(True)
     fig.savefig(
         os.path.join(

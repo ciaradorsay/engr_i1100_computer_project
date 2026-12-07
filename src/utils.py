@@ -67,7 +67,7 @@ def plot_frame(
     curr_index: int,
     history: list,
     total_time: np.float64,
-    alpha: np.float64,
+    alpha: np.float64 | np.ndarray[np.float64],
     n: int,
     x: np.ndarray,
     y_max: np.float64,
@@ -91,6 +91,12 @@ def plot_frame(
     """
     cmap = mpl.colormaps["Blues"]
 
+    # Set alpha for label
+    if type(alpha) == np.ndarray:
+        alpha_label = f"{alpha.min():.6e}, {alpha.max():.6e}"
+    if type(alpha) == np.float64:
+        alpha_label = f"{alpha}"
+
     # One shade per profile: oldest lightest, current (curr_index) darkest.
     # Starting at 0.2 keeps the oldest lines from fading to near-white.
     shades = np.linspace(0.2, 1.0, curr_index + 1)
@@ -108,7 +114,7 @@ def plot_frame(
     ax.set_xlabel("X position on -L, L [m]")
     ax.set_ylabel("Temperature in material [degrees C]")
     ax.set_title(
-        f"Temperature distribution, N = {n}, alpha = {alpha} m**2/s\n"
+        f"Temperature distribution, N = {n}\nalpha = {alpha_label} m**2/s\n"
         f"Time: {curr_time} s\nL: {l} m, Duration: {total_time} s"
     )
     ax.set_xlim([-l, l])
@@ -140,8 +146,8 @@ def make_animation(plots_path: Path):
     print("Saved animation gif")
 
 
-def alpha_of_T_celsius(
-    T: np.float64,
+def alpha_of_T_iron(
+    T: np.float64 | np.ndarray[np.float64],
     A: np.float64 = 1267.54,
     B: np.float64 = 0.7470,
     C: np.float64 = 83.82,
@@ -156,3 +162,19 @@ def alpha_of_T_celsius(
         alpha (np.float64): Thermal diffusivity [m^2/s].
     """
     return np.log(A / (T + KELVIN - C)) / B * 1e-5
+
+
+def alpha_of_T_extreme(
+    T: np.float64 | np.ndarray[np.float64],
+    H: np.float64,
+    alpha_0: np.float64,
+    power: np.float64 = 3,
+) -> np.float64:
+    """Thermal diffusivity of non-physical material.
+    Args:
+        T (np.float64): Local temperature [degrees C].
+        power (np.float64): Power of T dependency.
+    Returns:
+        alpha (np.float64): Thermal diffusivity [m^2/s].
+    """
+    return alpha_0 * (T / H) ** power

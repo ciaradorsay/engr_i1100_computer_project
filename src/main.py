@@ -14,6 +14,14 @@ def parse_arguments():
         description="Arguments for modeling time evolution of heat in 1D.",
     )
     parser.add_argument(
+        "-alpha_behavior",
+        "--alpha_behavior",
+        type=str,
+        choices=["constant", "empirical", "extreme"],
+        default="constant",  # Fe 2.3e-5
+        help="Behavior of thermal diffusivity in 1D material.",
+    )
+    parser.add_argument(
         "-alpha",
         "--thermal_diffusivity",
         type=np.float64,
@@ -69,7 +77,7 @@ def parse_arguments():
         "--initial_amplitude",
         default=2,
         type=np.float64,
-        help="Maximum amplitude of initial temperature profile.",
+        help="Maximum amplitude of initial temperature profile [degrees C].",  # Valid range −173 to 727 °C
     )
     parser.add_argument(
         "-bc1",
@@ -103,6 +111,7 @@ def main():
     # Initialize solver
     solver = HeatEquationSolver(
         alpha=args.thermal_diffusivity,
+        alpha_behavior=args.alpha_behavior,
         L=args.half_length_of_domain,
         total_time=args.total_simulation_time,
         nx=args.n_spatial_points,

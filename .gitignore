@@ -9,3 +9,5 @@
 
 # Plotting
 plots/
+*plots*
+*.png

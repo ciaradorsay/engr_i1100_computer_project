@@ -17,6 +17,9 @@ pre-commit install
 # Set up environment
 poetry lock
 poetry install
+
+# Run solver
+poetry run python -m src.main -plot_path /Users/ciaradorsay/Documents/Git_repos/engr_i1100_computer_project/plots
 ```
 
 ## 1D Heat equation	with constant coefficients:	validation of code predictions against analytical solution

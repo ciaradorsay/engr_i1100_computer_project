@@ -14,10 +14,18 @@ def parse_arguments():
         description="Arguments for modeling time evolution of heat in 1D.",
     )
     parser.add_argument(
+        "-alpha_behavior",
+        "--alpha_behavior",
+        type=str,
+        choices=["constant", "empirical", "extreme"],
+        default="constant",  # Fe 2.3e-5
+        help="Behavior of thermal diffusivity in 1D material.",
+    )
+    parser.add_argument(
         "-alpha",
         "--thermal_diffusivity",
         type=np.float64,
-        default=1 * 10**-5,
+        default=2.3e-5,  # Fe 2.3e-5
         help="Thermal diffusivity [m**2/s].",
     )
     parser.add_argument(
@@ -38,14 +46,14 @@ def parse_arguments():
         "-total_time",
         "--total_simulation_time",
         type=int,
-        default=100,
+        default=3600 * 48,
         help="Total length of simulation time, seconds.",
     )
     parser.add_argument(
         "-t_d",
         "--time_delta",
         type=np.float64,
-        default=1,
+        default=60,
         help="Duration of time evolution, in seconds.",
     )
     parser.add_argument(
@@ -67,9 +75,9 @@ def parse_arguments():
     parser.add_argument(
         "-H",
         "--initial_amplitude",
-        default=10,
+        default=2,
         type=np.float64,
-        help="Maximum amplitude of initial temperature profile.",
+        help="Maximum amplitude of initial temperature profile [degrees C].",  # Valid range −173 to 727 °C
     )
     parser.add_argument(
         "-bc1",
@@ -95,27 +103,15 @@ def parse_arguments():
 
 
 def main():
-    # args = parse_arguments()
-    #
-    # # Print parameters
-    # print(args)
-    args = argparse.Namespace(
-        thermal_diffusivity=1 * 10**-5,
-        n_spatial_points=20,
-        half_length_of_domain=1,
-        total_simulation_time=3600 * 6,
-        time_delta=60,
-        solver_method_time="forward",
-        solver_method_space="central",
-        initial_amplitude=10,
-        boundary_condition_1=0,
-        boundary_condition_2=0,
-        path_to_save_plot="/Users/ciaradorsay/Documents/Git_repos/engr_i1100_computer_project/plots",
-    )
+    args = parse_arguments()
+
+    # Print parameters
+    print(args)
 
     # Initialize solver
     solver = HeatEquationSolver(
         alpha=args.thermal_diffusivity,
+        alpha_behavior=args.alpha_behavior,
         L=args.half_length_of_domain,
         total_time=args.total_simulation_time,
         nx=args.n_spatial_points,

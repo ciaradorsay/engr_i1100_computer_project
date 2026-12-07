@@ -5,17 +5,18 @@ from typing import Literal
 import numpy as np
 
 from src.constraints import stability_criterion_1d
-from src.utils import make_dir, plot_frame
+from src.utils import alpha_of_T_extreme, alpha_of_T_iron, make_dir, plot_frame
 
 
 class HeatEquationSolver:
     def __init__(
         self,
-        alpha: np.float64 | np.ndarray[np.float64],
+        alpha: np.float64,
+        alpha_behavior: str,
         L: np.float64,
         total_time: np.float64,
-        nx: np.float64,
-        nt: np.float64,
+        nx: int,
+        nt: int,
         method_time: Literal["forward", "backward"],
         method_space: Literal["forward", "backward", "central"],
         H: np.float64,
@@ -40,7 +41,8 @@ class HeatEquationSolver:
             plot_path (Path): Where to save the plot
             u (np.ndarray): Initial temperature distribution, if provided
         """
-        self.alpha = alpha
+        self.alpha_behavior = alpha_behavior
+        self.alpha_0 = alpha
         self.L = L
         self.total_L = self.L * 2
         self.total_time = total_time
@@ -57,15 +59,36 @@ class HeatEquationSolver:
 
         self.dx = self.total_L / (nx - 1)
         self.dt = total_time / nt
-        self.r = (self.alpha * self.dt) / self.dx**2
 
         # Generate spatial, heat 1D arrays
         self.x = np.linspace(self.L * -1, self.L, nx)
 
         # Heat distribution at t = 0
         self.u = self.H * (1 - (self.x / self.L) ** 2)
+        self.apply_boundary_conditions()
+        self.set_alpha_distribution()
 
-        stability_criterion_1d(delta_x=self.dx, delta_t=self.dt, alpha=self.alpha)
+        # Temperatures stay within the initial/boundary range, so the
+        # largest alpha the run can reach is the max over that range.
+        T_low = min(self.u.min(), self.bc_1, self.bc_2)
+        T_high = max(self.u.max(), self.bc_1, self.bc_2)
+        alpha_max = np.max(self.alpha_from_T(np.linspace(T_low, T_high, 200)))
+        if self.method_time == "forward":
+            stability_criterion_1d(delta_x=self.dx, delta_t=self.dt, alpha=alpha_max)
+
+    def alpha_from_T(self, T):
+        """Return thermal diffusivity [m^2/s] at temperature(s) T [degrees C]."""
+        if self.alpha_behavior == "constant":
+            return np.full_like(np.asarray(T, dtype=float), self.alpha_0)
+        if self.alpha_behavior == "empirical":
+            return alpha_of_T_iron(T)
+        if self.alpha_behavior == "extreme":
+            return alpha_of_T_extreme(T=T, H=self.H, alpha_0=self.alpha_0)
+        raise ValueError(f"Unknown alpha_behavior: {self.alpha_behavior!r}")
+
+    def set_alpha_distribution(self):
+        """Update alpha at every grid point from the current temperature."""
+        self.alpha = self.alpha_from_T(self.u)
 
     def set_initial_condition(self):
         """Set the initial temperature distribution u(x, 0). Use equation from project handout."""
@@ -80,9 +103,19 @@ class HeatEquationSolver:
     def step(self):
         """Advance the solution by a single time step. Central -> space, forward -> time"""
         u_new = self.u.copy()
+        # Initialize alpha distribution
+        self.set_alpha_distribution()
         for i in range(1, self.nx - 1):
-            d2u_dx2 = (self.u[i + 1] - 2 * self.u[i] + self.u[i - 1]) / self.dx**2
-            u_new[i] = self.alpha * self.dt * d2u_dx2 + self.u[i]
+            if self.alpha_behavior == "constant":
+                d2u_dx2 = (self.u[i + 1] - 2 * self.u[i] + self.u[i - 1]) / self.dx**2
+                u_new[i] = self.alpha[i] * self.dt * d2u_dx2 + self.u[i]
+            else:
+                alpha_right = 0.5 * (self.alpha[i] + self.alpha[i + 1])
+                alpha_left = 0.5 * (self.alpha[i] + self.alpha[i - 1])
+                flux_in = alpha_right * (self.u[i + 1] - self.u[i]) - alpha_left * (
+                    self.u[i] - self.u[i - 1]
+                )
+                u_new[i] = self.u[i] + self.dt * flux_in / self.dx**2
         self.u = u_new
         self.apply_boundary_conditions()
 
@@ -99,9 +132,6 @@ class HeatEquationSolver:
         # Set history, times
         self.history = history
         self.times = times
-
-    def generate_unique_identifier(self):
-        return f"L_{int(self.L)}_nx{int(self.nx)}_duration_{int(self.total_time)}"
 
     def visualize_solution(self):
         """Plot the solution as it evolves over time; save as GIF."""
